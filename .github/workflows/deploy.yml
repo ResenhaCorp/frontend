@@ -1,0 +1,30 @@
+name: Deploy
+
+on:
+  push:
+    branches: [develop]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web
+    uses: ResenhaCorp/.github/.github/workflows/deploy-pages.yml@main
+    with:
+      ambiente: ${{ github.ref_type == 'tag' && 'producao' || 'homologacao' }}
+      projeto: resenha-web
+      pacote: web
+      pasta: apps/web/dist
+    secrets: inherit
+
+  painel:
+    name: Painel
+    uses: ResenhaCorp/.github/.github/workflows/deploy-pages.yml@main
+    with:
+      ambiente: ${{ github.ref_type == 'tag' && 'producao' || 'homologacao' }}
+      projeto: resenha-painel
+      pacote: admin
+      pasta: apps/admin/dist
+    secrets: inherit
