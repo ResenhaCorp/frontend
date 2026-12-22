@@ -1,0 +1,14 @@
+name: Prints
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  prints:
+    name: Playwright
+    if: github.event.label.name == 'atualizar-prints'
+    uses: ResenhaCorp/.github/.github/workflows/prints-playwright.yml@main

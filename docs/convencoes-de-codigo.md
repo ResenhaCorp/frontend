@@ -173,7 +173,8 @@ No máximo 10 por função (`noExcessiveCognitiveComplexity` do Biome), como avi
 - Unitário com Vitest em `__tests__/`. O componente é testado pelo que a pessoa vê
   (`getByRole`, `getByLabelText`), sem classe CSS, `data-testid` ou snapshot.
 - Telas com Playwright em `e2e/`, com a API falsa tirada do `openapi.yaml`. O print de
-  referência só é gerado no CI.
+  referência só é gerado no CI: ponha a etiqueta `atualizar-prints` no PR e rode o comando
+  que aparece no resumo do job para trazer os prints para a branch.
 - Nome do teste em português, descrevendo a regra.
 
 ```tsx
