@@ -48,6 +48,45 @@ src/
 - Sem `any` e sem `!` para calar o compilador.
 - Comentário só para explicar o porquê.
 
+```
+match-rating/
+  index.ts
+  match-rating.tsx
+  styles.ts
+```
+
+```tsx
+import { styles } from './styles'
+
+type MatchRatingProps = {
+  homeTeam: string
+  awayTeam: string
+  rating: number | null
+  isLive: boolean
+  onRate: () => void
+}
+
+export function MatchRating({ homeTeam, awayTeam, rating, isLive, onRate }: MatchRatingProps) {
+  const { wrapper, title, value, action } = styles({ isLive })
+
+  return (
+    <article className={wrapper()}>
+      <h3 className={title()}>
+        {homeTeam} x {awayTeam}
+      </h3>
+      <p className={value()}>{rating === null ? 'Sem nota' : `${rating} estrelas`}</p>
+      <button type="button" className={action()} onClick={onRate}>
+        Dar nota
+      </button>
+    </article>
+  )
+}
+```
+
+```ts
+export { MatchRating } from './match-rating'
+```
+
 ## Estilo (Tailwind + tailwind-variants)
 
 Cada componente tem um `styles.ts` com as partes nomeadas pelo papel e as variantes:
@@ -57,6 +96,8 @@ export const styles = tv({
   slots: {
     wrapper: 'rounded-xl bg-surface p-4',
     title: 'text-lg font-bold text-content',
+    value: 'text-sm text-content',
+    action: 'mt-3 rounded-lg bg-highlight px-4 py-2',
   },
   variants: {
     isLive: { true: { wrapper: 'border-2 border-highlight' } },
@@ -65,7 +106,7 @@ export const styles = tv({
 ```
 
 ```tsx
-const { wrapper, title } = styles({ isLive })
+const { wrapper, title, value, action } = styles({ isLive })
 ```
 
 - Cor, espaçamento, raio e fonte vêm do preset do `@resenhacorp/tokens`. Nada de cor solta
@@ -81,6 +122,32 @@ const { wrapper, title } = styles({ isLive })
 - **`useState`** para o estado de uma tela só.
 - Cada dado tem um dono só. Estado derivado é calculado na renderização, nunca com
   `useEffect` + `useState`.
+
+```ts
+export function useReviewQuery(matchId: string) {
+  return useQuery({
+    queryKey: ['reviews', matchId],
+    queryFn: () => fetchReview(matchId),
+  })
+}
+
+export function useCreateReviewMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createReview,
+    onSuccess: (review) => queryClient.setQueryData(['reviews', review.matchId], review),
+  })
+}
+```
+
+`fetchReview` e `createReview` vêm do cliente gerado do `openapi.yaml`. Estado derivado sai
+direto do dado, sem `useEffect`:
+
+```tsx
+const { data: review } = useReviewQuery(matchId)
+const hasReview = review !== undefined
+```
 
 ## Performance
 
@@ -108,6 +175,30 @@ No máximo 10 por função (`noExcessiveCognitiveComplexity` do Biome), como avi
 - Telas com Playwright em `e2e/`, com a API falsa tirada do `openapi.yaml`. O print de
   referência só é gerado no CI.
 - Nome do teste em português, descrevendo a regra.
+
+```tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { MatchRating } from '../components/match-rating'
+
+describe('MatchRating', () => {
+  it('mostra "Sem nota" quando a pessoa ainda não deu nota', () => {
+    render(<MatchRating homeTeam="Bahia" awayTeam="Vitória" rating={null} isLive={false} onRate={vi.fn()} />)
+
+    expect(screen.getByText('Sem nota')).toBeInTheDocument()
+  })
+
+  it('abre a nota ao clicar em dar nota', async () => {
+    const onRate = vi.fn()
+    render(<MatchRating homeTeam="Bahia" awayTeam="Vitória" rating={4} isLive={false} onRate={onRate} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dar nota' }))
+
+    expect(onRate).toHaveBeenCalledOnce()
+  })
+})
+```
 
 ## Comandos
 
