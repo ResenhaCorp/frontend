@@ -14,11 +14,11 @@ jobs:
     uses: ResenhaCorp/.github/.github/workflows/pnpm.yml@main
 
   playwright:
-    name: Playwright
+    name: Telas
     uses: ResenhaCorp/.github/.github/workflows/playwright.yml@main
 
   sonar:
-    name: SonarQube
+    name: Sonar
     needs: pnpm
     uses: ResenhaCorp/.github/.github/workflows/sonar.yml@main
     with:

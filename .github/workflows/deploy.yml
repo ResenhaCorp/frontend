@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   web:
-    name: Web
+    name: Deploy web
     uses: ResenhaCorp/.github/.github/workflows/deploy-pages.yml@main
     with:
       ambiente: ${{ github.ref_type == 'tag' && 'producao' || 'homologacao' }}
@@ -20,7 +20,7 @@ jobs:
     secrets: inherit
 
   painel:
-    name: Painel
+    name: Deploy painel
     uses: ResenhaCorp/.github/.github/workflows/deploy-pages.yml@main
     with:
       ambiente: ${{ github.ref_type == 'tag' && 'producao' || 'homologacao' }}
