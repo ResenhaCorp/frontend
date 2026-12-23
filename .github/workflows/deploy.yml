@@ -18,13 +18,3 @@ jobs:
       pacote: web
       pasta: apps/web/dist
     secrets: inherit
-
-  painel:
-    name: Deploy painel
-    uses: ResenhaCorp/.github/.github/workflows/deploy-pages.yml@main
-    with:
-      ambiente: ${{ github.ref_type == 'tag' && 'producao' || 'homologacao' }}
-      projeto: resenha-painel
-      pacote: admin
-      pasta: apps/admin/dist
-    secrets: inherit
